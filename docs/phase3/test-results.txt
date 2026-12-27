@@ -1,0 +1,42 @@
+Date: 2026-12-27 23:33
+Python: 3.15.2 (Windows)
+Commit: 13ff26b
+
+test_01_home_page_and_empty_list (test_app.TodoAppTests.test_01_home_page_and_empty_list) ... ok
+test_02_create_valid_task_and_default_status (test_app.TodoAppTests.test_02_create_valid_task_and_default_status) ... ok
+test_03_equivalence_invalid_empty_title (test_app.TodoAppTests.test_03_equivalence_invalid_empty_title) ... ok
+test_04_equivalence_invalid_whitespace_title (test_app.TodoAppTests.test_04_equivalence_invalid_whitespace_title) ... ok
+test_05_equivalence_invalid_symbol_only_title (test_app.TodoAppTests.test_05_equivalence_invalid_symbol_only_title) ... ok
+test_06_equivalence_valid_title_with_unicode (test_app.TodoAppTests.test_06_equivalence_valid_title_with_unicode) ... ok
+test_07_boundary_title_at_maximum_100 (test_app.TodoAppTests.test_07_boundary_title_at_maximum_100) ... ok
+test_08_boundary_title_over_maximum_101 (test_app.TodoAppTests.test_08_boundary_title_over_maximum_101) ... ok
+test_09_boundary_description_at_maximum_500 (test_app.TodoAppTests.test_09_boundary_description_at_maximum_500) ... ok
+test_10_boundary_description_over_maximum_501 (test_app.TodoAppTests.test_10_boundary_description_over_maximum_501) ... ok
+test_11_list_multiple_tasks_in_reverse_creation_order (test_app.TodoAppTests.test_11_list_multiple_tasks_in_reverse_creation_order) ... ok
+test_12_edit_existing_task (test_app.TodoAppTests.test_12_edit_existing_task) ... ok
+test_13_reject_invalid_edit_and_preserve_original (test_app.TodoAppTests.test_13_reject_invalid_edit_and_preserve_original) ... ok
+test_14_toggle_pending_to_done (test_app.TodoAppTests.test_14_toggle_pending_to_done) ... ok
+test_15_toggle_done_to_pending (test_app.TodoAppTests.test_15_toggle_done_to_pending) ... ok
+test_16_delete_existing_task (test_app.TodoAppTests.test_16_delete_existing_task) ... ok
+test_17_missing_task_operations_return_404 (test_app.TodoAppTests.test_17_missing_task_operations_return_404) ... ok
+test_18_database_persistence_after_app_recreation (test_app.TodoAppTests.test_18_database_persistence_after_app_recreation) ... ok
+test_19_html_is_escaped_in_task_title (test_app.TodoAppTests.test_19_html_is_escaped_in_task_title) ... ok
+test_20_mutation_routes_do_not_accept_get (test_app.TodoAppTests.test_20_mutation_routes_do_not_accept_get) ... ok
+test_21_application_debug_is_disabled_by_default (test_app.TodoAppTests.test_21_application_debug_is_disabled_by_default) ... ok
+test_22_new_task_gets_default_medium_priority (test_app.TodoAppTests.test_22_new_task_gets_default_medium_priority) ... ok
+test_23_create_with_each_priority (test_app.TodoAppTests.test_23_create_with_each_priority) ... ok
+test_24_reject_invalid_priority_on_create (test_app.TodoAppTests.test_24_reject_invalid_priority_on_create) ... ok
+test_25_reject_invalid_priority_on_edit (test_app.TodoAppTests.test_25_reject_invalid_priority_on_edit) ... ok
+test_26_edit_without_priority_field_keeps_current_value (test_app.TodoAppTests.test_26_edit_without_priority_field_keeps_current_value) ... ok
+test_27_edit_medium_to_high_is_saved_and_listed (test_app.TodoAppTests.test_27_edit_medium_to_high_is_saved_and_listed) ... ok
+test_28_edit_form_preselects_current_priority (test_app.TodoAppTests.test_28_edit_form_preselects_current_priority) ... ok
+test_backup_keeps_original_data (test_migration.MigrationTests.test_backup_keeps_original_data) ... ok
+test_database_rejects_unknown_priority (test_migration.MigrationTests.test_database_rejects_unknown_priority) ... ok
+test_migration_can_run_twice (test_migration.MigrationTests.test_migration_can_run_twice) ... ok
+test_old_tasks_are_preserved (test_migration.MigrationTests.test_old_tasks_are_preserved) ... ok
+test_old_tasks_get_medium_priority (test_migration.MigrationTests.test_old_tasks_get_medium_priority) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.829s
+
+OK
