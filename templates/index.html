@@ -5,7 +5,9 @@
   <title>مدیریت وظایف</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body><main class="container">
+<body>
+{% set priority_labels = {'Low': 'کم (Low)', 'Medium': 'متوسط (Medium)', 'High': 'زیاد (High)'} %}
+<main class="container">
   <h1>مدیریت وظایف</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}<p class="notice {{ category }}" role="status">{{ message }}</p>{% endfor %}
@@ -19,6 +21,13 @@
              value="{{ title if error else (edit_task['title'] if edit_task else title) }}" placeholder="مثلاً: ارسال گزارش درس">
       <label for="description">توضیحات (اختیاری)</label>
       <textarea id="description" name="description" rows="3" maxlength="500">{{ description if error else (edit_task['description'] if edit_task else description) }}</textarea>
+      <label for="priority">اولویت</label>
+      {% set selected = priority if error else (edit_task['priority'] if edit_task else 'Medium') %}
+      <select id="priority" name="priority">
+        {% for value, label in priority_labels.items() %}
+        <option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
       <button type="submit">{% if edit_task %}ذخیره ویرایش{% else %}ثبت وظیفه{% endif %}</button>
       {% if edit_task %}<a class="cancel" href="{{ url_for('index') }}">لغو</a>{% endif %}
     </form>
@@ -31,6 +40,7 @@
         <div class="task-head"><strong>{{ task['title'] }}</strong>
           <span class="badge {{ task['status'] }}">{{ 'انجام‌شده' if task['status']=='done' else 'انجام‌نشده' }}</span>
         </div>
+        <span class="badge priority-{{ task['priority']|lower }}">اولویت: {{ priority_labels[task['priority']] }}</span>
         {% if task['description'] %}<p class="desc">{{ task['description'] }}</p>{% endif %}
         <small>شناسه: {{ task['id'] }} | زمان ایجاد: <span dir="ltr">{{ task['created_at'] }}</span></small>
         <div class="actions">
