@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مدیریت وظایف</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body><main class="container">
+  <h1>مدیریت وظایف</h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="notice {{ category }}" role="status">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <section class="card">
+    <h2>{% if edit_task %}ویرایش وظیفه #{{ edit_task['id'] }}{% else %}افزودن وظیفه جدید{% endif %}</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{% if edit_task %}{{ url_for('edit_task', task_id=edit_task['id']) }}{% else %}{{ url_for('add_task') }}{% endif %}">
+      <label for="title">عنوان *</label>
+      <input id="title" name="title" type="text" maxlength="100" required
+             value="{{ title if error else (edit_task['title'] if edit_task else title) }}" placeholder="مثلاً: ارسال گزارش درس">
+      <label for="description">توضیحات (اختیاری)</label>
+      <textarea id="description" name="description" rows="3" maxlength="500">{{ description if error else (edit_task['description'] if edit_task else description) }}</textarea>
+      <button type="submit">{% if edit_task %}ذخیره ویرایش{% else %}ثبت وظیفه{% endif %}</button>
+      {% if edit_task %}<a class="cancel" href="{{ url_for('index') }}">لغو</a>{% endif %}
+    </form>
+  </section>
+  <section class="card">
+    <h2>فهرست وظایف ({{ tasks|length }})</h2>
+    {% if tasks %}<ul class="tasks">
+      {% for task in tasks %}
+      <li class="{% if task['status'] == 'done' %}completed{% endif %}">
+        <div class="task-head"><strong>{{ task['title'] }}</strong>
+          <span class="badge {{ task['status'] }}">{{ 'انجام‌شده' if task['status']=='done' else 'انجام‌نشده' }}</span>
+        </div>
+        {% if task['description'] %}<p class="desc">{{ task['description'] }}</p>{% endif %}
+        <small>شناسه: {{ task['id'] }} | زمان ایجاد: <span dir="ltr">{{ task['created_at'] }}</span></small>
+        <div class="actions">
+          <form method="post" action="{{ url_for('toggle_status', task_id=task['id']) }}">
+            <button class="secondary" type="submit">{{ 'بازگرداندن به انجام‌نشده' if task['status']=='done' else 'علامت‌گذاری انجام‌شده' }}</button>
+          </form>
+          <a class="button-link" href="{{ url_for('edit_task', task_id=task['id']) }}">ویرایش</a>
+          <form method="post" action="{{ url_for('delete_task', task_id=task['id']) }}" onsubmit="return confirm('از حذف این وظیفه مطمئن هستید؟');">
+            <button class="danger" type="submit">حذف</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>{% else %}<p class="empty">هنوز وظیفه‌ای ثبت نشده است.</p>{% endif %}
+  </section>
+</main></body></html>
