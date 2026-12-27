@@ -147,6 +147,8 @@ class TodoAppTests(unittest.TestCase):
         return row[0]
 
     def test_22_new_task_gets_default_medium_priority(self):
+        form = self.client.get("/").data.decode()
+        self.assertIn('<option value="Medium" selected>', form)
         self.assertEqual(self.add("Default priority").status_code, 302)
         self.assertEqual(self.priority_of(self.task_id()), "Medium")
 
@@ -181,6 +183,26 @@ class TodoAppTests(unittest.TestCase):
         task_id = self.task_id()
         self.client.post(f"/tasks/{task_id}/edit", data={"title": "Renamed"})
         self.assertEqual(self.priority_of(task_id), "High")
+
+    def test_27_edit_medium_to_high_is_saved_and_listed(self):
+        self.add("Report")
+        task_id = self.task_id()
+        self.assertEqual(self.priority_of(task_id), "Medium")
+        response = self.client.post(
+            f"/tasks/{task_id}/edit",
+            data={"title": "Report", "description": "Desc", "priority": "High"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.priority_of(task_id), "High")
+        page = self.client.get("/").data.decode()
+        task_list = page[page.index('<ul class="tasks">'):]
+        self.assertIn("اولویت: زیاد (High)", task_list)
+        self.assertNotIn("اولویت: متوسط (Medium)", task_list)
+
+    def test_28_edit_form_preselects_current_priority(self):
+        self.client.post("/tasks", data={"title": "Low one", "priority": "Low"})
+        page = self.client.get(f"/tasks/{self.task_id()}/edit").data.decode()
+        self.assertIn('<option value="Low" selected>', page)
 
 
 if __name__ == "__main__":

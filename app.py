@@ -7,6 +7,8 @@ from pathlib import Path
 
 from flask import Flask, flash, g, redirect, render_template, request, url_for
 
+from migrations import migrate
+
 TITLE_MAX = 100
 DESCRIPTION_MAX = 500
 STATUS_PENDING = "pending"
@@ -77,6 +79,7 @@ def create_app(db_path=None, test_config=None):
     with app.app_context():
         get_db().executescript(SCHEMA)
         get_db().commit()
+        migrate(get_db(), app.config["DATABASE"])
 
     def fetch_tasks():
         return get_db().execute(
