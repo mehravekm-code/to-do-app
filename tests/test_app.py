@@ -3,6 +3,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 
 from app import DESCRIPTION_MAX, TITLE_MAX, create_app
 
@@ -21,7 +22,7 @@ class TodoAppTests(unittest.TestCase):
         return self.client.post("/tasks", data={"title": title, "description": description})
 
     def task_id(self):
-        with sqlite3.connect(self.db_path) as db:
+        with closing(sqlite3.connect(self.db_path)) as db:
             row = db.execute("SELECT id FROM tasks ORDER BY id DESC LIMIT 1").fetchone()
         return row[0]
 
