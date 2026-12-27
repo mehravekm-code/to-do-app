@@ -141,6 +141,47 @@ class TodoAppTests(unittest.TestCase):
         self.assertTrue(self.app.config["SECRET_KEY"])
         self.assertNotEqual(self.app.config["SECRET_KEY"], "todo-app-development-key")
 
+    def priority_of(self, task_id):
+        with closing(sqlite3.connect(self.db_path)) as db:
+            row = db.execute("SELECT priority FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        return row[0]
+
+    def test_22_new_task_gets_default_medium_priority(self):
+        self.assertEqual(self.add("Default priority").status_code, 302)
+        self.assertEqual(self.priority_of(self.task_id()), "Medium")
+
+    def test_23_create_with_each_priority(self):
+        for priority in ("Low", "Medium", "High"):
+            with self.subTest(priority=priority):
+                response = self.client.post(
+                    "/tasks", data={"title": priority, "priority": priority}
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(self.priority_of(self.task_id()), priority)
+
+    def test_24_reject_invalid_priority_on_create(self):
+        for value in ("", "high", "Urgent"):
+            with self.subTest(value=value):
+                response = self.client.post("/tasks", data={"title": "X", "priority": value})
+                self.assertEqual(response.status_code, 400)
+        with closing(sqlite3.connect(self.db_path)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0], 0)
+
+    def test_25_reject_invalid_priority_on_edit(self):
+        self.add("Keep")
+        task_id = self.task_id()
+        response = self.client.post(
+            f"/tasks/{task_id}/edit", data={"title": "Keep", "priority": "Urgent"}
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.priority_of(task_id), "Medium")
+
+    def test_26_edit_without_priority_field_keeps_current_value(self):
+        self.client.post("/tasks", data={"title": "Important", "priority": "High"})
+        task_id = self.task_id()
+        self.client.post(f"/tasks/{task_id}/edit", data={"title": "Renamed"})
+        self.assertEqual(self.priority_of(task_id), "High")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

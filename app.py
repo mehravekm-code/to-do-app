@@ -11,6 +11,8 @@ TITLE_MAX = 100
 DESCRIPTION_MAX = 500
 STATUS_PENDING = "pending"
 STATUS_DONE = "done"
+PRIORITIES = ("Low", "Medium", "High")
+DEFAULT_PRIORITY = "Medium"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
@@ -23,7 +25,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 """
 
 
-def validate_task(title, description):
+def validate_task(title, description, priority=DEFAULT_PRIORITY):
     """Return a Persian validation message, or None when input is valid."""
     title = (title or "").strip()
     description = (description or "").strip()
@@ -35,6 +37,8 @@ def validate_task(title, description):
         return f"عنوان نباید بیشتر از {TITLE_MAX} نویسه باشد."
     if len(description) > DESCRIPTION_MAX:
         return f"توضیحات نباید بیشتر از {DESCRIPTION_MAX} نویسه باشد."
+    if priority not in PRIORITIES:
+        return "اولویت انتخاب‌شده معتبر نیست."
     return None
 
 
@@ -76,7 +80,7 @@ def create_app(db_path=None, test_config=None):
 
     def fetch_tasks():
         return get_db().execute(
-            "SELECT id, title, description, status, created_at "
+            "SELECT id, title, description, status, priority, created_at "
             "FROM tasks ORDER BY id DESC"
         ).fetchall()
 
@@ -91,16 +95,18 @@ def create_app(db_path=None, test_config=None):
     def add_task():
         title = request.form.get("title", "")
         description = request.form.get("description", "")
-        error = validate_task(title, description)
+        priority = request.form.get("priority", DEFAULT_PRIORITY)
+        error = validate_task(title, description, priority)
         if error:
             return render_template(
                 "index.html", tasks=fetch_tasks(), error=error,
-                title=title, description=description, edit_task=None,
+                title=title, description=description, priority=priority,
+                edit_task=None,
             ), 400
         get_db().execute(
-            "INSERT INTO tasks (title, description, status, created_at) "
-            "VALUES (?, ?, ?, ?)",
-            (title.strip(), description.strip(), STATUS_PENDING,
+            "INSERT INTO tasks (title, description, status, priority, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (title.strip(), description.strip(), STATUS_PENDING, priority,
              datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
         )
         get_db().commit()
@@ -121,15 +127,18 @@ def create_app(db_path=None, test_config=None):
             )
         title = request.form.get("title", "")
         description = request.form.get("description", "")
-        error = validate_task(title, description)
+        # اگر فیلد اولویت ارسال نشده باشد، اولویت فعلی حفظ می‌شود.
+        priority = request.form.get("priority", task["priority"])
+        error = validate_task(title, description, priority)
         if error:
             return render_template(
                 "index.html", tasks=fetch_tasks(), error=error,
-                title=title, description=description, edit_task=task,
+                title=title, description=description, priority=priority,
+                edit_task=task,
             ), 400
         db.execute(
-            "UPDATE tasks SET title = ?, description = ? WHERE id = ?",
-            (title.strip(), description.strip(), task_id),
+            "UPDATE tasks SET title = ?, description = ?, priority = ? WHERE id = ?",
+            (title.strip(), description.strip(), priority, task_id),
         )
         db.commit()
         flash("وظیفه با موفقیت ویرایش شد.", "success")
